@@ -266,7 +266,7 @@
             <div class="row">
               <input id="consumerOnly" type="checkbox" checked />
               <label for="consumerOnly" style="margin: 0; color: var(--text)"
-                >Only Gmail / Yahoo / Outlook / iCloud / AOL etc. (no gov, school, company)</label
+                >Keep consumer + .edu / school (drop gov, junk, fake domains)</label
               >
             </div>
             <div class="row">
@@ -292,6 +292,18 @@
 
           <div class="group-controls">
             <div class="field">
+              <span>Show / copy filter</span>
+              <select id="providerFilter">
+                <option value="all" selected>All kept</option>
+                <option value="gmail">Gmail only</option>
+                <option value="yahoo">Yahoo only</option>
+                <option value="outlook">Outlook / Hotmail only</option>
+                <option value="icloud">iCloud / Apple only</option>
+                <option value="aol">AOL only</option>
+                <option value="edu">.edu / school only</option>
+              </select>
+            </div>
+            <div class="field">
               <span>Group by</span>
               <select id="groupMode">
                 <option value="size" selected>Chunk size (e.g. 200 each)</option>
@@ -309,6 +321,7 @@
           <div class="meta">
             <span class="badge" id="statRaw">Pasted emails: 0</span>
             <span class="badge" id="statKept">Kept: 0</span>
+            <span class="badge" id="statShowing">Showing: 0</span>
             <button
               type="button"
               class="badge badge-btn"
@@ -328,8 +341,8 @@
           </div>
 
           <p class="small" style="margin-top: 12px">
-            Example: 500 kept → group by 200 → groups of 200, 200, 100.
-            Or group by 3 → three roughly equal batches.
+            Tip: set <strong>Gmail only</strong> then Copy all — copies just Gmail.
+            Grouping uses whatever is currently showing.
           </p>
         </section>
 
@@ -440,6 +453,13 @@
         "btinternet.com",
         "sky.com",
         "virginmedia.com",
+        "spectrum.net",
+        "charter.com",
+        "windstream.net",
+        "centurylink.net",
+        "suddenlink.net",
+        "optonline.net",
+        "optimum.net",
       ]);
 
       const VALID_MULTI_TLDS = new Set([
@@ -551,23 +571,70 @@
       function isConsumerInbox(email) {
         const domain = domainOf(email).toLowerCase();
         if (CONSUMER_DOMAINS.has(domain)) return true;
-        // yahoo.*.* variants: yahoo.fr, yahoo.ca, etc.
         if (/^yahoo\./.test(domain)) return true;
         if (/^hotmail\./.test(domain)) return true;
         if (/^live\./.test(domain)) return true;
         if (/^outlook\./.test(domain)) return true;
-        // cable / regional: *.rr.com
         if (domain.endsWith(".rr.com")) return true;
         return false;
       }
 
-      function isGovOrSchool(email) {
+      function isSchoolInbox(email) {
+        const domain = domainOf(email).toLowerCase();
+        if (domain.endsWith(".edu") || domain.endsWith(".ac.uk")) return true;
+        if (/\.k12\./.test(domain)) return true;
+        // Common school / university mail hosts
+        if (domain.endsWith(".edu.au") || domain.endsWith(".edu.sg")) return true;
+        return false;
+      }
+
+      function isBlockedGov(email) {
         const domain = domainOf(email).toLowerCase();
         if (domain.endsWith(".gov") || domain.endsWith(".gov.uk")) return true;
         if (domain.endsWith(".mil")) return true;
-        if (domain.endsWith(".edu") || domain.endsWith(".ac.uk")) return true;
-        if (/\.k12\./.test(domain)) return true;
         return false;
+      }
+
+      function shouldKeepEmail(email) {
+        if (isBlockedGov(email)) return false;
+        return isConsumerInbox(email) || isSchoolInbox(email);
+      }
+
+      function matchesProvider(email, provider) {
+        const domain = domainOf(email).toLowerCase();
+        if (provider === "all") return true;
+        if (provider === "gmail") {
+          return domain === "gmail.com" || domain === "googlemail.com";
+        }
+        if (provider === "yahoo") {
+          return domain === "ymail.com" || domain === "rocketmail.com" || /^yahoo\./.test(domain);
+        }
+        if (provider === "outlook") {
+          return (
+            domain === "outlook.com" ||
+            domain === "hotmail.com" ||
+            domain === "live.com" ||
+            domain === "msn.com" ||
+            /^hotmail\./.test(domain) ||
+            /^live\./.test(domain) ||
+            /^outlook\./.test(domain)
+          );
+        }
+        if (provider === "icloud") {
+          return domain === "icloud.com" || domain === "me.com" || domain === "mac.com";
+        }
+        if (provider === "aol") {
+          return domain === "aol.com" || domain === "aim.com";
+        }
+        if (provider === "edu") {
+          return isSchoolInbox(email);
+        }
+        return true;
+      }
+
+      function getViewList() {
+        const provider = document.getElementById("providerFilter").value;
+        return lastCleaned.filter((e) => matchesProvider(e, provider));
       }
 
       let lastCleaned = [];
@@ -615,6 +682,8 @@
         const host = document.getElementById("groupsOut");
         host.innerHTML = "";
 
+        document.getElementById("statShowing").textContent =
+          "Showing: " + list.length;
         document.getElementById("statGroups").textContent =
           "Groups: " + (groups.length || 0);
 
@@ -720,9 +789,7 @@
         let cleaned = raw.filter(isValidEmail);
         if (removeBounces) cleaned = cleaned.filter((e) => !looksLikeBounce(e));
         if (consumerOnly) {
-          cleaned = cleaned.filter(
-            (e) => isConsumerInbox(e) && !isGovOrSchool(e)
-          );
+          cleaned = cleaned.filter((e) => shouldKeepEmail(e));
         }
         if (dedupe) cleaned = uniq(cleaned);
 
@@ -733,7 +800,7 @@
         document.getElementById("statKept").textContent =
           "Kept: " + cleaned.length;
         renderRemoved();
-        renderGroups(cleaned);
+        renderGroups(getViewList());
 
         const hasResult = cleaned.length > 0;
         document.getElementById("btnCopy").disabled = !hasResult;
@@ -742,19 +809,21 @@
       }
 
       async function copyResult() {
-        if (!lastCleaned.length) return;
-        await navigator.clipboard.writeText(lastCleaned.join("\n"));
+        const list = getViewList();
+        if (!list.length) return;
+        await navigator.clipboard.writeText(list.join("\n"));
       }
 
       function downloadResult() {
-        if (!lastCleaned.length) return;
+        const list = getViewList();
+        if (!list.length) return;
         const mode = document.getElementById("groupMode").value;
         const value = document.getElementById("groupValue").value;
-        const groups = splitIntoGroups(lastCleaned, mode, value);
+        const groups = splitIntoGroups(list, mode, value);
 
         let text = "";
         if (mode === "none" || groups.length <= 1) {
-          text = lastCleaned.join("\n") + "\n";
+          text = list.join("\n") + "\n";
         } else {
           groups.forEach((g, i) => {
             text +=
@@ -783,11 +852,14 @@
       document.getElementById("btnCopy").addEventListener("click", copyResult);
       document.getElementById("btnDownload").addEventListener("click", downloadResult);
       document.getElementById("btnRegroup").addEventListener("click", () => {
-        if (lastCleaned.length) renderGroups(lastCleaned);
+        if (lastCleaned.length) renderGroups(getViewList());
       });
       document.getElementById("groupMode").addEventListener("change", () => {
         updateGroupLabel();
-        if (lastCleaned.length) renderGroups(lastCleaned);
+        if (lastCleaned.length) renderGroups(getViewList());
+      });
+      document.getElementById("providerFilter").addEventListener("change", () => {
+        if (lastCleaned.length) renderGroups(getViewList());
       });
       document.getElementById("statRemoved").addEventListener("click", () => {
         if (!lastRemoved.length) return;
@@ -809,6 +881,7 @@
           '<div style="border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px"><pre>Paste text and click “Extract & Clean”.</pre></div>';
         document.getElementById("statRaw").textContent = "Pasted emails: 0";
         document.getElementById("statKept").textContent = "Kept: 0";
+        document.getElementById("statShowing").textContent = "Showing: 0";
         document.getElementById("statGroups").textContent = "Groups: 0";
         renderRemoved();
         setRemovedOpen(false);

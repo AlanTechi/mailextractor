@@ -241,17 +241,30 @@ def is_consumer_inbox(email: str) -> bool:
     return False
 
 
-def is_gov_or_school(email: str) -> bool:
+def is_school_inbox(email: str) -> bool:
+    domain = domain_of(email)
+    if domain.endswith(".edu") or domain.endswith(".ac.uk"):
+        return True
+    if ".k12." in domain:
+        return True
+    if domain.endswith(".edu.au") or domain.endswith(".edu.sg"):
+        return True
+    return False
+
+
+def is_blocked_gov(email: str) -> bool:
     domain = domain_of(email)
     if domain.endswith(".gov") or domain.endswith(".gov.uk"):
         return True
     if domain.endswith(".mil"):
         return True
-    if domain.endswith(".edu") or domain.endswith(".ac.uk"):
-        return True
-    if ".k12." in domain:
-        return True
     return False
+
+
+def should_keep_email(email: str) -> bool:
+    if is_blocked_gov(email):
+        return False
+    return is_consumer_inbox(email) or is_school_inbox(email)
 
 
 def iter_unique(items: Iterable[str]) -> List[str]:
@@ -335,9 +348,7 @@ def main(argv: Sequence[str]) -> int:
         norm_emails = [e for e in norm_emails if not looks_like_bounce(e)]
 
     if args.consumer_only:
-        norm_emails = [
-            e for e in norm_emails if is_consumer_inbox(e) and not is_gov_or_school(e)
-        ]
+        norm_emails = [e for e in norm_emails if should_keep_email(e)]
 
     norm_emails = iter_unique(norm_emails)
 
