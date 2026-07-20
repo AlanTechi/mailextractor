@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Email Extract & Cleaner</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b1020;
+        --panel: rgba(255, 255, 255, 0.06);
+        --text: #e8eefc;
+        --muted: rgba(232, 238, 252, 0.7);
+        --border: rgba(255, 255, 255, 0.14);
+        --accent: #6ea8fe;
+        --danger: #ff6b7a;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f7f9ff;
+          --panel: rgba(0, 0, 0, 0.04);
+          --text: #111827;
+          --muted: rgba(17, 24, 39, 0.68);
+          --border: rgba(17, 24, 39, 0.12);
+          --accent: #2563eb;
+          --danger: #e11d48;
+        }
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: var(--bg);
+        color: var(--text);
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 22px 16px 40px;
+      }
+      header {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+        font-weight: 700;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      @media (min-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 340px;
+        resize: vertical;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        padding: 10px 12px;
+        font-size: 14px;
+        outline: none;
+      }
+      textarea:focus {
+        border-color: rgba(110, 168, 254, 0.7);
+        box-shadow: 0 0 0 3px rgba(110, 168, 254, 0.18);
+      }
+      .controls {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .controls .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .btns {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      button {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button.primary {
+        border-color: rgba(110, 168, 254, 0.6);
+        background: rgba(110, 168, 254, 0.14);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .meta {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .badge {
+        border: 1px solid var(--border);
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 0;
+        padding: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .outbox {
+        min-height: 340px;
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .group-box {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-top: 10px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .group-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+      .group-head strong {
+        font-size: 13px;
+      }
+      .group-box pre {
+        max-height: 180px;
+        overflow: auto;
+      }
+      .group-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: end;
+        margin-top: 12px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      select, input[type="number"] {
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 14px;
+        min-width: 120px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Email Extract & Cleaner</h1>
+          <p class="hint">
+            Works fully in your browser (client-side). Paste text, extract emails,
+            dedupe, and optionally remove obvious bounce addresses.
+          </p>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section class="panel">
+          <label for="src">Paste your text (emails, names, messy exports)</label>
+          <textarea id="src" placeholder="Paste here..."></textarea>
+
+          <div class="controls">
+            <div class="row">
+              <input id="consumerOnly" type="checkbox" checked />
+              <label for="consumerOnly" style="margin: 0; color: var(--text)"
+                >Only Gmail / Yahoo / Outlook / iCloud / AOL etc. (no gov, school, company)</label
+              >
+            </div>
+            <div class="row">
+              <input id="removeBounces" type="checkbox" checked />
+              <label for="removeBounces" style="margin: 0; color: var(--text)"
+                >Remove obvious bounces / no-reply</label
+              >
+            </div>
+            <div class="row">
+              <input id="dedupe" type="checkbox" checked />
+              <label for="dedupe" style="margin: 0; color: var(--text)"
+                >Deduplicate</label
+              >
+            </div>
+          </div>
+
+          <div class="btns" style="margin-top: 12px">
+            <button class="primary" id="btnClean">Extract & Clean</button>
+            <button id="btnCopy" disabled>Copy all</button>
+            <button id="btnDownload" disabled>Download .txt</button>
+            <button id="btnClear">Clear</button>
+          </div>
+
+          <div class="group-controls">
+            <div class="field">
+              <span>Group by</span>
+              <select id="groupMode">
+                <option value="size" selected>Chunk size (e.g. 200 each)</option>
+                <option value="count">Number of groups (e.g. 3 groups)</option>
+                <option value="none">No grouping</option>
+              </select>
+            </div>
+            <div class="field">
+              <span id="groupValueLabel">Emails per group</span>
+              <input id="groupValue" type="number" min="1" value="200" />
+            </div>
+            <button id="btnRegroup" disabled>Apply groups</button>
+          </div>
+
+          <div class="meta">
+            <span class="badge" id="statRaw">Pasted emails: 0</span>
+            <span class="badge" id="statKept">Kept: 0</span>
+            <span class="badge" id="statRemoved">Removed: 0</span>
+            <span class="badge" id="statGroups">Groups: 0</span>
+          </div>
+
+          <p class="small" style="margin-top: 12px">
+            Example: 500 kept → group by 200 → groups of 200, 200, 100.
+            Or group by 3 → three roughly equal batches.
+          </p>
+        </section>
+
+        <section class="panel outbox">
+          <label>Cleaned email list</label>
+          <div id="groupsOut">
+            <div style="border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px">
+              <pre id="out">Paste text and click “Extract & Clean”.</pre>
+            </div>
+          </div>
+          <p class="small" style="margin-top: 12px">
+            If you paste personal info, remember: it stays in your browser unless you copy/download it.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      // Supports .co.uk, .k12.nc.us, and other multi-part domains.
+      const EMAIL_RE =
+        /[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}/gi;
+
+      const JUNK_DOMAIN_EXACT = new Set([
+        "vtext.com",
+        "vzwpix.com",
+        "txt.att.net",
+        "messaging.sprintpcs.com",
+        "unsub.beehiiv.com",
+        "mail.robly.com",
+        "abuse.maropost.com",
+      ]);
+
+      const JUNK_DOMAIN_PARTS = [
+        "icontactmail",
+        "beehiiv",
+        "robly",
+        "maropost",
+        "carlabs-x",
+        "convo.trulia",
+      ];
+
+      // High-risk / disposable-style TLDs often used in junk lists.
+      const JUNK_TLDS = [".pw", ".top", ".xyz", ".click", ".link", ".gq", ".ml", ".cf", ".tk"];
+
+      // Consumer inboxes that usually accept personal mail.
+      const CONSUMER_DOMAINS = new Set([
+        "gmail.com",
+        "googlemail.com",
+        "yahoo.com",
+        "yahoo.co.uk",
+        "ymail.com",
+        "rocketmail.com",
+        "outlook.com",
+        "hotmail.com",
+        "hotmail.co.uk",
+        "live.com",
+        "msn.com",
+        "icloud.com",
+        "me.com",
+        "mac.com",
+        "aol.com",
+        "aim.com",
+        "protonmail.com",
+        "proton.me",
+        "pm.me",
+        "gmx.com",
+        "gmx.net",
+        "mail.com",
+        "zoho.com",
+        "yandex.com",
+        "yandex.ru",
+        "fastmail.com",
+        "hey.com",
+        "duck.com",
+        "tutanota.com",
+        "tuta.io",
+        "mailfence.com",
+        "inbox.com",
+        "comcast.net",
+        "verizon.net",
+        "att.net",
+        "sbcglobal.net",
+        "cox.net",
+        "charter.net",
+        "earthlink.net",
+        "optonline.net",
+        "rr.com",
+        "nc.rr.com",
+        "embarqmail.com",
+        "netzero.net",
+        "juno.com",
+        "bellsouth.net",
+        "frontier.com",
+        "frontiernet.net",
+        "btinternet.com",
+        "sky.com",
+        "virginmedia.com",
+      ]);
+
+      const VALID_MULTI_TLDS = new Set([
+        "co.uk",
+        "org.uk",
+        "ac.uk",
+        "gov.uk",
+        "k12.nc.us",
+        "nc.us",
+      ]);
+
+      function preprocessText(text) {
+        let t = text || "";
+        t = t.replace(/%0a/gi, "\n").replace(/%0d/gi, "\n").replace(/%20/g, " ");
+        t = t.replace(/</g, " <").replace(/>/g, "> ");
+        // Split emails glued after a TLD: foo.combar@x.com
+        t = t.replace(
+          /\.(com|org|net|edu|gov|mil|us|uk|io|app|de|co\.uk)(?=[a-z0-9._%+-]+@)/gi,
+          ".$1 "
+        );
+        // Split emails glued after domain: name@site.orgother@site2.com
+        t = t.replace(
+          /@([a-z0-9.-]+\.(?:com|org|net|edu|gov|us|uk|co\.uk|io|app))(?=[a-z][a-z0-9._%+-]*@)/gi,
+          "@$1 "
+        );
+        return t;
+      }
+
+      function extractEmails(text) {
+        return preprocessText(text).match(EMAIL_RE) || [];
+      }
+
+      function normalizeEmail(raw) {
+        return (raw || "")
+          .trim()
+          .replace(/^[\s<("'\[]+|[\s>"'\]\),;{}]+$/g, "")
+          .toLowerCase();
+      }
+
+      function domainOf(email) {
+        const parts = email.split("@");
+        return parts.length > 1 ? parts.slice(1).join("@") : "";
+      }
+
+      function localOf(email) {
+        return email.split("@")[0] || "";
+      }
+
+      function isJunkDomain(domain) {
+        const d = domain.toLowerCase();
+        if (JUNK_DOMAIN_EXACT.has(d)) return true;
+        if (JUNK_DOMAIN_PARTS.some((part) => d.includes(part))) return true;
+        if (JUNK_TLDS.some((tld) => d.endsWith(tld))) return true;
+        return false;
+      }
+
+      function hasValidDomainStructure(domain) {
+        const d = domain.toLowerCase();
+        if (!d || !d.includes(".")) return false;
+
+        for (const multi of VALID_MULTI_TLDS) {
+          if (d.endsWith("." + multi) || d === multi) return true;
+        }
+
+        const parts = d.split(".");
+        const last = parts[parts.length - 1];
+        if (!last || last.length < 2) return false;
+
+        // Reject incomplete domains like boyodent.co (missing .uk / full TLD).
+        if (last === "co" && !d.endsWith(".co.uk")) return false;
+
+        // Require a real TLD (2+ letters) or multi-part public suffix.
+        return /^[a-z]{2,63}$/i.test(last);
+      }
+
+      function looksLikeTrackingLocal(local) {
+        const l = local.toLowerCase();
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.test(l)) {
+          return true;
+        }
+        if (/^[0-9a-f-]{24,}$/.test(l)) return true;
+        if (l.includes("+") && l.length > 40) return true;
+        if (/^\d{10,}$/.test(l)) return true;
+        if (/abuse|unsub|bounce/i.test(l) && l.length > 20) return true;
+        return false;
+      }
+
+      function looksLikeBounce(email) {
+        const e = (email || "").toLowerCase();
+        const local = localOf(e);
+        const domain = domainOf(e);
+
+        if (e.startsWith("bounces+") || e.startsWith("bounce+")) return true;
+        if (e.includes("mailer-daemon")) return true;
+        if (e.startsWith("no-reply@") || e.startsWith("noreply@")) return true;
+        if (isJunkDomain(domain)) return true;
+        if (looksLikeTrackingLocal(local)) return true;
+        if (!hasValidDomainStructure(domain)) return true;
+        return false;
+      }
+
+      function isValidEmail(email) {
+        if (!email || !email.includes("@")) return false;
+        const [local, domain] = email.split("@");
+        if (!local || !domain || !domain.includes(".")) return false;
+        return hasValidDomainStructure(domain);
+      }
+
+      function isConsumerInbox(email) {
+        const domain = domainOf(email).toLowerCase();
+        if (CONSUMER_DOMAINS.has(domain)) return true;
+        // yahoo.*.* variants: yahoo.fr, yahoo.ca, etc.
+        if (/^yahoo\./.test(domain)) return true;
+        if (/^hotmail\./.test(domain)) return true;
+        if (/^live\./.test(domain)) return true;
+        if (/^outlook\./.test(domain)) return true;
+        // cable / regional: *.rr.com
+        if (domain.endsWith(".rr.com")) return true;
+        return false;
+      }
+
+      function isGovOrSchool(email) {
+        const domain = domainOf(email).toLowerCase();
+        if (domain.endsWith(".gov") || domain.endsWith(".gov.uk")) return true;
+        if (domain.endsWith(".mil")) return true;
+        if (domain.endsWith(".edu") || domain.endsWith(".ac.uk")) return true;
+        if (/\.k12\./.test(domain)) return true;
+        return false;
+      }
+
+      let lastCleaned = [];
+
+      function uniq(arr) {
+        const seen = new Set();
+        const out = [];
+        for (const x of arr) {
+          if (seen.has(x)) continue;
+          seen.add(x);
+          out.push(x);
+        }
+        return out;
+      }
+
+      function splitIntoGroups(list, mode, value) {
+        const n = Math.max(1, parseInt(value, 10) || 1);
+        if (!list.length || mode === "none") {
+          return list.length ? [list.slice()] : [];
+        }
+
+        if (mode === "count") {
+          const groups = Math.max(1, Math.min(n, list.length));
+          const size = Math.ceil(list.length / groups);
+          const out = [];
+          for (let i = 0; i < list.length; i += size) {
+            out.push(list.slice(i, i + size));
+          }
+          return out;
+        }
+
+        // mode === "size" — e.g. 500 with 200 → 200, 200, 100
+        const out = [];
+        for (let i = 0; i < list.length; i += n) {
+          out.push(list.slice(i, i + n));
+        }
+        return out;
+      }
+
+      function renderGroups(list) {
+        const mode = document.getElementById("groupMode").value;
+        const value = document.getElementById("groupValue").value;
+        const groups = splitIntoGroups(list, mode, value);
+        const host = document.getElementById("groupsOut");
+        host.innerHTML = "";
+
+        document.getElementById("statGroups").textContent =
+          "Groups: " + (groups.length || 0);
+
+        if (!list.length) {
+          host.innerHTML =
+            '<div style="border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px"><pre>No emails kept.</pre></div>';
+          return;
+        }
+
+        if (mode === "none" || groups.length <= 1) {
+          const box = document.createElement("div");
+          box.style.border = "1px solid var(--border)";
+          box.style.borderRadius = "12px";
+          box.style.padding = "10px 12px";
+          const pre = document.createElement("pre");
+          pre.id = "out";
+          pre.textContent = list.join("\n");
+          box.appendChild(pre);
+          host.appendChild(box);
+          return;
+        }
+
+        groups.forEach((group, idx) => {
+          const wrap = document.createElement("div");
+          wrap.className = "group-box";
+
+          const head = document.createElement("div");
+          head.className = "group-head";
+          const title = document.createElement("strong");
+          title.textContent =
+            "Group " + (idx + 1) + " · " + group.length + " emails";
+          head.appendChild(title);
+
+          const copyBtn = document.createElement("button");
+          copyBtn.textContent = "Copy group";
+          copyBtn.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(group.join("\n"));
+            copyBtn.textContent = "Copied";
+            setTimeout(() => (copyBtn.textContent = "Copy group"), 900);
+          });
+          head.appendChild(copyBtn);
+
+          const pre = document.createElement("pre");
+          pre.textContent = group.join("\n");
+
+          wrap.appendChild(head);
+          wrap.appendChild(pre);
+          host.appendChild(wrap);
+        });
+      }
+
+      function updateGroupLabel() {
+        const mode = document.getElementById("groupMode").value;
+        const label = document.getElementById("groupValueLabel");
+        const input = document.getElementById("groupValue");
+        if (mode === "count") {
+          label.textContent = "Number of groups";
+          if (!input.value || Number(input.value) > 50) input.value = "3";
+        } else if (mode === "size") {
+          label.textContent = "Emails per group";
+          if (!input.value || Number(input.value) < 2) input.value = "200";
+        } else {
+          label.textContent = "(not used)";
+        }
+        input.disabled = mode === "none";
+      }
+
+      function clean() {
+        const src = document.getElementById("src").value;
+        const consumerOnly = document.getElementById("consumerOnly").checked;
+        const removeBounces = document.getElementById("removeBounces").checked;
+        const dedupe = document.getElementById("dedupe").checked;
+
+        const raw = extractEmails(src).map(normalizeEmail).filter(Boolean);
+        document.getElementById("statRaw").textContent =
+          "Pasted emails: " + raw.length;
+
+        let cleaned = raw.filter(isValidEmail);
+        if (removeBounces) cleaned = cleaned.filter((e) => !looksLikeBounce(e));
+        if (consumerOnly) {
+          cleaned = cleaned.filter(
+            (e) => isConsumerInbox(e) && !isGovOrSchool(e)
+          );
+        }
+        if (dedupe) cleaned = uniq(cleaned);
+
+        lastCleaned = cleaned;
+        document.getElementById("statKept").textContent =
+          "Kept: " + cleaned.length;
+        document.getElementById("statRemoved").textContent =
+          "Removed: " + Math.max(0, raw.length - cleaned.length);
+
+        renderGroups(cleaned);
+
+        const hasResult = cleaned.length > 0;
+        document.getElementById("btnCopy").disabled = !hasResult;
+        document.getElementById("btnDownload").disabled = !hasResult;
+        document.getElementById("btnRegroup").disabled = !hasResult;
+      }
+
+      async function copyResult() {
+        if (!lastCleaned.length) return;
+        await navigator.clipboard.writeText(lastCleaned.join("\n"));
+      }
+
+      function downloadResult() {
+        if (!lastCleaned.length) return;
+        const mode = document.getElementById("groupMode").value;
+        const value = document.getElementById("groupValue").value;
+        const groups = splitIntoGroups(lastCleaned, mode, value);
+
+        let text = "";
+        if (mode === "none" || groups.length <= 1) {
+          text = lastCleaned.join("\n") + "\n";
+        } else {
+          groups.forEach((g, i) => {
+            text +=
+              "--- Group " +
+              (i + 1) +
+              " (" +
+              g.length +
+              ") ---\n" +
+              g.join("\n") +
+              "\n\n";
+          });
+        }
+
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "emails_clean.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById("btnClean").addEventListener("click", clean);
+      document.getElementById("btnCopy").addEventListener("click", copyResult);
+      document.getElementById("btnDownload").addEventListener("click", downloadResult);
+      document.getElementById("btnRegroup").addEventListener("click", () => {
+        if (lastCleaned.length) renderGroups(lastCleaned);
+      });
+      document.getElementById("groupMode").addEventListener("change", () => {
+        updateGroupLabel();
+        if (lastCleaned.length) renderGroups(lastCleaned);
+      });
+      document.getElementById("btnClear").addEventListener("click", () => {
+        lastCleaned = [];
+        document.getElementById("src").value = "";
+        document.getElementById("groupsOut").innerHTML =
+          '<div style="border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px"><pre>Paste text and click “Extract & Clean”.</pre></div>';
+        document.getElementById("statRaw").textContent = "Pasted emails: 0";
+        document.getElementById("statKept").textContent = "Kept: 0";
+        document.getElementById("statRemoved").textContent = "Removed: 0";
+        document.getElementById("statGroups").textContent = "Groups: 0";
+        document.getElementById("btnCopy").disabled = true;
+        document.getElementById("btnDownload").disabled = true;
+        document.getElementById("btnRegroup").disabled = true;
+      });
+
+      updateGroupLabel();
+
+      document.getElementById("src").addEventListener("keydown", (ev) => {
+        if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") clean();
+      });
+    </script>
+  </body>
+</html>
+

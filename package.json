@@ -1,0 +1,10 @@
+{
+  "name": "mailextract",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Client-side email extract & cleaner (static site for Vercel)",
+  "scripts": {
+    "dev": "npx --yes serve web -l 3001",
+    "start": "npx --yes serve web -l 3001"
+  }
+}
