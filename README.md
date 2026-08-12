@@ -54,11 +54,13 @@ Removed when “Remove obvious bounces” is on:
 - Incomplete domains (`info@boyodent.co`)
 - Junk TLDs (`.pw`, `.top`, `.xyz`, …)
 
+With **Consumer + .edu only** on, turn on **Include .org & .net** to also keep nonprofit/org addresses.
+
 **Note:** Fake-looking domains like `dareordo.co.uk` can still look “valid.” The tool can’t prove deliverability without sending. For stronger filtering later, add an MX check API.
 
 ## CLI (optional)
 
 ```bash
-python3 extract_and_clean.py --remove-bounces --input input.txt --output emails_clean.txt
+python3 extract_and_clean.py --remove-bounces --consumer-only --include-org --input input.txt --output emails_clean.txt
 ```
 # mailextractor

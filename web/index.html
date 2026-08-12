@@ -8,164 +8,357 @@
       :root {
         color-scheme: light dark;
         --bg: #0b1020;
-        --panel: rgba(255, 255, 255, 0.06);
+        --surface: rgba(255, 255, 255, 0.05);
+        --surface-2: rgba(255, 255, 255, 0.08);
         --text: #e8eefc;
-        --muted: rgba(232, 238, 252, 0.7);
-        --border: rgba(255, 255, 255, 0.14);
+        --muted: rgba(232, 238, 252, 0.65);
+        --border: rgba(255, 255, 255, 0.12);
         --accent: #6ea8fe;
+        --accent-soft: rgba(110, 168, 254, 0.14);
         --danger: #ff6b7a;
+        --danger-soft: rgba(255, 107, 122, 0.1);
+        --radius: 12px;
+        --radius-sm: 8px;
+        --gap: 12px;
+        --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
       }
       @media (prefers-color-scheme: light) {
         :root {
-          --bg: #f7f9ff;
-          --panel: rgba(0, 0, 0, 0.04);
+          --bg: #f4f6fb;
+          --surface: #fff;
+          --surface-2: #f0f3fa;
           --text: #111827;
-          --muted: rgba(17, 24, 39, 0.68);
-          --border: rgba(17, 24, 39, 0.12);
+          --muted: rgba(17, 24, 39, 0.62);
+          --border: rgba(17, 24, 39, 0.1);
           --accent: #2563eb;
+          --accent-soft: rgba(37, 99, 235, 0.08);
           --danger: #e11d48;
+          --danger-soft: rgba(225, 29, 72, 0.06);
         }
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
       }
       body {
         margin: 0;
-        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
-          Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        font-family: var(--font);
         background: var(--bg);
         color: var(--text);
+        line-height: 1.5;
+        min-height: 100vh;
       }
       .wrap {
-        max-width: 980px;
+        max-width: 1080px;
         margin: 0 auto;
-        padding: 22px 16px 40px;
+        padding: 24px 16px 48px;
       }
       header {
-        display: flex;
-        gap: 14px;
-        align-items: baseline;
-        justify-content: space-between;
-        flex-wrap: wrap;
+        margin-bottom: 20px;
       }
       h1 {
-        font-size: 20px;
-        margin: 0;
+        font-size: 1.35rem;
+        margin: 0 0 4px;
         font-weight: 700;
+        letter-spacing: -0.02em;
       }
       .hint {
         color: var(--muted);
-        font-size: 13px;
+        font-size: 0.8125rem;
         margin: 0;
+        max-width: 52ch;
       }
-      .grid {
+      .layout {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 14px;
-        margin-top: 18px;
+        gap: 16px;
       }
       @media (min-width: 900px) {
-        .grid {
+        .layout {
           grid-template-columns: 1fr 1fr;
+          align-items: start;
         }
       }
       .panel {
-        background: var(--panel);
+        background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 14px;
+        padding: 16px;
       }
-      label {
+      .panel-title {
         display: block;
-        font-size: 13px;
-        color: var(--muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text);
         margin-bottom: 8px;
       }
       textarea {
         width: 100%;
-        min-height: 340px;
+        min-height: 280px;
         resize: vertical;
-        border-radius: 12px;
+        border-radius: var(--radius);
         border: 1px solid var(--border);
-        background: transparent;
+        background: var(--surface-2);
         color: var(--text);
-        padding: 10px 12px;
-        font-size: 14px;
+        padding: 12px 14px;
+        font-size: 0.875rem;
+        font-family: var(--mono);
+        line-height: 1.45;
         outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      @media (min-width: 900px) {
+        textarea {
+          min-height: 320px;
+        }
       }
       textarea:focus {
-        border-color: rgba(110, 168, 254, 0.7);
-        box-shadow: 0 0 0 3px rgba(110, 168, 254, 0.18);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
       }
-      .controls {
+      .options {
+        margin-top: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+      .options-head {
         display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .options-head span {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .options-body {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
         gap: 14px;
-        align-items: center;
-        flex-wrap: wrap;
-        margin-top: 12px;
       }
-      .controls .row {
-        display: flex;
-        gap: 10px;
-        align-items: center;
+      .option-section + .option-section {
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
       }
-      .btns {
+      .option-section-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin: 0 0 10px;
+      }
+      .option-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      @media (min-width: 520px) {
+        .option-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .check {
         display: flex;
+        align-items: flex-start;
         gap: 10px;
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.12s, border-color 0.12s;
+      }
+      .check:hover {
+        background: var(--accent-soft);
+        border-color: var(--border);
+      }
+      .check input {
+        margin: 2px 0 0;
+        flex-shrink: 0;
+        accent-color: var(--accent);
+      }
+      .check-text {
+        font-size: 0.8125rem;
+        line-height: 1.35;
+        color: var(--text);
+      }
+      .check-text small {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.6875rem;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .check.nested {
+        margin-left: 0;
+        opacity: 1;
+        transition: opacity 0.15s;
+      }
+      .check.nested.disabled {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      @media (min-width: 520px) {
+        .field-row {
+          grid-template-columns: repeat(3, 1fr) auto;
+          align-items: end;
+        }
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+      .field label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      select,
+      input[type="number"] {
+        width: 100%;
+        appearance: none;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--text);
+        padding: 9px 10px;
+        font-size: 0.8125rem;
+        font-family: var(--font);
+        outline: none;
+      }
+      select:focus,
+      input[type="number"]:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      input[type="number"]:disabled,
+      select:disabled {
+        opacity: 0.5;
+      }
+      .toolbar {
+        display: flex;
         flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
       }
       button {
         appearance: none;
         border: 1px solid var(--border);
-        background: transparent;
+        background: var(--surface);
         color: var(--text);
-        padding: 10px 12px;
-        border-radius: 12px;
+        padding: 9px 14px;
+        border-radius: var(--radius-sm);
         cursor: pointer;
+        font-size: 0.8125rem;
         font-weight: 600;
+        font-family: var(--font);
+        transition: background 0.12s, border-color 0.12s;
+      }
+      button:hover:not(:disabled) {
+        background: var(--surface-2);
       }
       button.primary {
-        border-color: rgba(110, 168, 254, 0.6);
-        background: rgba(110, 168, 254, 0.14);
+        border-color: rgba(110, 168, 254, 0.5);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      @media (prefers-color-scheme: light) {
+        button.primary {
+          color: var(--text);
+        }
       }
       button:disabled {
-        opacity: 0.55;
+        opacity: 0.45;
         cursor: not-allowed;
       }
-      .meta {
+      .stats {
         display: flex;
-        gap: 10px;
         flex-wrap: wrap;
-        margin-top: 12px;
-        color: var(--muted);
-        font-size: 13px;
+        gap: 8px;
+        margin-top: 14px;
       }
       .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         border: 1px solid var(--border);
-        padding: 6px 10px;
+        padding: 5px 10px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.04);
+        background: var(--surface-2);
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .badge strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .badge-btn {
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+      }
+      .badge-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .badge-btn.open {
+        border-color: rgba(255, 107, 122, 0.45);
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+      .tip {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin: 12px 0 0;
+      }
+      .outbox-inner {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        background: var(--surface-2);
+        min-height: 280px;
+      }
+      @media (min-width: 900px) {
+        .outbox-inner {
+          min-height: 320px;
+        }
       }
       pre {
         white-space: pre-wrap;
         word-break: break-word;
         margin: 0;
         padding: 0;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-          "Liberation Mono", "Courier New", monospace;
-        font-size: 13px;
+        font-family: var(--mono);
+        font-size: 0.8125rem;
         line-height: 1.45;
-      }
-      .outbox {
-        min-height: 340px;
-      }
-      .small {
-        font-size: 12px;
-        color: var(--muted);
       }
       .group-box {
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: var(--radius);
         padding: 10px 12px;
         margin-top: 10px;
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--surface-2);
       }
       .group-head {
         display: flex;
@@ -176,56 +369,24 @@
         flex-wrap: wrap;
       }
       .group-head strong {
-        font-size: 13px;
+        font-size: 0.8125rem;
       }
       .group-box pre {
         max-height: 180px;
         overflow: auto;
       }
-      .group-controls {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        align-items: end;
-        margin-top: 12px;
-      }
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .field span {
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .badge-btn {
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font: inherit;
-        color: inherit;
-      }
-      .badge-btn:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-      }
-      .badge-btn.open {
-        border-color: rgba(255, 107, 122, 0.55);
-        background: rgba(255, 107, 122, 0.12);
-      }
       .removed-panel {
         display: none;
         margin-top: 12px;
-        border: 1px solid rgba(255, 107, 122, 0.35);
-        border-radius: 12px;
-        padding: 10px 12px;
-        background: rgba(255, 107, 122, 0.06);
+        border: 1px solid rgba(255, 107, 122, 0.3);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        background: var(--danger-soft);
       }
       .removed-panel.open {
         display: block;
       }
-      .removed-panel .removed-head {
+      .removed-head {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -233,95 +394,125 @@
         margin-bottom: 8px;
         flex-wrap: wrap;
       }
+      .removed-head strong {
+        font-size: 0.8125rem;
+        color: var(--danger);
+      }
       .removed-panel pre {
         max-height: 220px;
         overflow: auto;
-        margin: 0;
       }
       .icon {
-        width: 14px;
-        height: 14px;
-        display: inline-block;
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
       }
     </style>
   </head>
   <body>
     <div class="wrap">
       <header>
-        <div>
-          <h1>Email Extract & Cleaner</h1>
-          <p class="hint">
-            Works fully in your browser (client-side). Paste text, extract emails,
-            dedupe, and optionally remove obvious bounce addresses.
-          </p>
-        </div>
+        <h1>Email Extract & Cleaner</h1>
+        <p class="hint">
+          Runs fully in your browser. Paste text, extract emails, dedupe, and
+          filter — nothing leaves your device.
+        </p>
       </header>
 
-      <div class="grid">
+      <div class="layout">
         <section class="panel">
-          <label for="src">Paste your text (emails, names, messy exports)</label>
-          <textarea id="src" placeholder="Paste here..."></textarea>
+          <label class="panel-title" for="src">Paste text</label>
+          <textarea
+            id="src"
+            placeholder="Emails, names, messy exports…"
+            spellcheck="false"
+          ></textarea>
 
-          <div class="controls">
-            <div class="row">
-              <input id="consumerOnly" type="checkbox" checked />
-              <label for="consumerOnly" style="margin: 0; color: var(--text)"
-                >Keep consumer + .edu / school (drop gov, junk, fake domains)</label
-              >
+          <div class="options">
+            <div class="options-head">
+              <span>Options</span>
             </div>
-            <div class="row">
-              <input id="removeBounces" type="checkbox" checked />
-              <label for="removeBounces" style="margin: 0; color: var(--text)"
-                >Remove obvious bounces / no-reply</label
-              >
-            </div>
-            <div class="row">
-              <input id="dedupe" type="checkbox" checked />
-              <label for="dedupe" style="margin: 0; color: var(--text)"
-                >Deduplicate</label
-              >
+            <div class="options-body">
+              <div class="option-section">
+                <p class="option-section-title">Cleaning</p>
+                <div class="option-grid">
+                  <label class="check">
+                    <input id="consumerOnly" type="checkbox" checked />
+                    <span class="check-text">
+                      Consumer + .edu only
+                      <small>Drop gov, junk TLDs, fake domains</small>
+                    </span>
+                  </label>
+                  <label class="check nested" id="includeOrgWrap">
+                    <input id="includeOrg" type="checkbox" />
+                    <span class="check-text">
+                      Include .org &amp; .net
+                      <small>Nonprofits, orgs — when filter above is on</small>
+                    </span>
+                  </label>
+                  <label class="check">
+                    <input id="removeBounces" type="checkbox" checked />
+                    <span class="check-text">
+                      Remove bounces / no-reply
+                      <small>SMS gateways, tracking, hash locals</small>
+                    </span>
+                  </label>
+                  <label class="check">
+                    <input id="dedupe" type="checkbox" checked />
+                    <span class="check-text">
+                      Deduplicate
+                      <small>Keep first occurrence only</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="option-section">
+                <p class="option-section-title">Filter &amp; group</p>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="providerFilter">Show / copy</label>
+                    <select id="providerFilter">
+                      <option value="all" selected>All kept</option>
+                      <option value="gmail">Gmail only</option>
+                      <option value="yahoo">Yahoo only</option>
+                      <option value="outlook">Outlook / Hotmail</option>
+                      <option value="icloud">iCloud / Apple</option>
+                      <option value="aol">AOL only</option>
+                      <option value="edu">.edu / school</option>
+                      <option value="org">.org only</option>
+                      <option value="net">.net only</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="groupMode">Group by</label>
+                    <select id="groupMode">
+                      <option value="size" selected>Chunk size</option>
+                      <option value="count">Number of groups</option>
+                      <option value="none">No grouping</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="groupValue" id="groupValueLabel">Emails per group</label>
+                    <input id="groupValue" type="number" min="1" value="200" />
+                  </div>
+                  <button id="btnRegroup" disabled>Apply</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="btns" style="margin-top: 12px">
-            <button class="primary" id="btnClean">Extract & Clean</button>
+          <div class="toolbar">
+            <button class="primary" id="btnClean">Extract &amp; Clean</button>
             <button id="btnCopy" disabled>Copy all</button>
             <button id="btnDownload" disabled>Download .txt</button>
             <button id="btnClear">Clear</button>
           </div>
 
-          <div class="group-controls">
-            <div class="field">
-              <span>Show / copy filter</span>
-              <select id="providerFilter">
-                <option value="all" selected>All kept</option>
-                <option value="gmail">Gmail only</option>
-                <option value="yahoo">Yahoo only</option>
-                <option value="outlook">Outlook / Hotmail only</option>
-                <option value="icloud">iCloud / Apple only</option>
-                <option value="aol">AOL only</option>
-                <option value="edu">.edu / school only</option>
-              </select>
-            </div>
-            <div class="field">
-              <span>Group by</span>
-              <select id="groupMode">
-                <option value="size" selected>Chunk size (e.g. 200 each)</option>
-                <option value="count">Number of groups (e.g. 3 groups)</option>
-                <option value="none">No grouping</option>
-              </select>
-            </div>
-            <div class="field">
-              <span id="groupValueLabel">Emails per group</span>
-              <input id="groupValue" type="number" min="1" value="200" />
-            </div>
-            <button id="btnRegroup" disabled>Apply groups</button>
-          </div>
-
-          <div class="meta">
-            <span class="badge" id="statRaw">Pasted emails: 0</span>
-            <span class="badge" id="statKept">Kept: 0</span>
-            <span class="badge" id="statShowing">Showing: 0</span>
+          <div class="stats">
+            <span class="badge" id="statRaw">Pasted: <strong>0</strong></span>
+            <span class="badge" id="statKept">Kept: <strong>0</strong></span>
+            <span class="badge" id="statShowing">Showing: <strong>0</strong></span>
             <button
               type="button"
               class="badge badge-btn"
@@ -335,28 +526,28 @@
                   fill="currentColor"
                 />
               </svg>
-              <span id="statRemovedLabel">Removed: 0</span>
+              <span id="statRemovedLabel">Removed: <strong>0</strong></span>
             </button>
-            <span class="badge" id="statGroups">Groups: 0</span>
+            <span class="badge" id="statGroups">Groups: <strong>0</strong></span>
           </div>
 
-          <p class="small" style="margin-top: 12px">
-            Tip: set <strong>Gmail only</strong> then Copy all — copies just Gmail.
-            Grouping uses whatever is currently showing.
+          <p class="tip">
+            Tip: pick a provider filter, then Copy all — only that subset is
+            copied. Grouping uses whatever is currently showing.
           </p>
         </section>
 
-        <section class="panel outbox">
-          <label>Cleaned email list</label>
+        <section class="panel">
+          <span class="panel-title">Cleaned list</span>
           <div id="groupsOut">
-            <div style="border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px">
-              <pre id="out">Paste text and click “Extract & Clean”.</pre>
+            <div class="outbox-inner">
+              <pre id="out">Paste text and click “Extract &amp; Clean”.</pre>
             </div>
           </div>
 
           <div class="removed-panel" id="removedPanel">
             <div class="removed-head">
-              <strong id="removedTitle">Removed emails (0)</strong>
+              <strong id="removedTitle">Removed (0)</strong>
               <div style="display: flex; gap: 8px; flex-wrap: wrap">
                 <button type="button" id="btnCopyRemoved" disabled>Copy removed</button>
                 <button type="button" id="btnCloseRemoved">Close</button>
@@ -365,16 +556,15 @@
             <pre id="removedOut">No removed emails yet.</pre>
           </div>
 
-          <p class="small" style="margin-top: 12px">
-            Click the Removed badge (trash icon) to open/close the removed list below.
-            Data stays in your browser unless you copy/download it.
+          <p class="tip">
+            Click the Removed badge to toggle the removed list. Data stays in
+            your browser unless you copy or download it.
           </p>
         </section>
       </div>
     </div>
 
     <script>
-      // Supports .co.uk, .k12.nc.us, and other multi-part domains.
       const EMAIL_RE =
         /[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}/gi;
 
@@ -397,10 +587,8 @@
         "convo.trulia",
       ];
 
-      // High-risk / disposable-style TLDs often used in junk lists.
       const JUNK_TLDS = [".pw", ".top", ".xyz", ".click", ".link", ".gq", ".ml", ".cf", ".tk"];
 
-      // Consumer inboxes that usually accept personal mail.
       const CONSUMER_DOMAINS = new Set([
         "gmail.com",
         "googlemail.com",
@@ -458,7 +646,6 @@
         "windstream.net",
         "centurylink.net",
         "suddenlink.net",
-        "optonline.net",
         "optimum.net",
       ]);
 
@@ -475,12 +662,10 @@
         let t = text || "";
         t = t.replace(/%0a/gi, "\n").replace(/%0d/gi, "\n").replace(/%20/g, " ");
         t = t.replace(/</g, " <").replace(/>/g, "> ");
-        // Split emails glued after a TLD: foo.combar@x.com
         t = t.replace(
           /\.(com|org|net|edu|gov|mil|us|uk|io|app|de|co\.uk)(?=[a-z0-9._%+-]+@)/gi,
           ".$1 "
         );
-        // Split emails glued after domain: name@site.orgother@site2.com
         t = t.replace(
           /@([a-z0-9.-]+\.(?:com|org|net|edu|gov|us|uk|co\.uk|io|app))(?=[a-z][a-z0-9._%+-]*@)/gi,
           "@$1 "
@@ -527,11 +712,7 @@
         const parts = d.split(".");
         const last = parts[parts.length - 1];
         if (!last || last.length < 2) return false;
-
-        // Reject incomplete domains like boyodent.co (missing .uk / full TLD).
         if (last === "co" && !d.endsWith(".co.uk")) return false;
-
-        // Require a real TLD (2+ letters) or multi-part public suffix.
         return /^[a-z]{2,63}$/i.test(last);
       }
 
@@ -583,8 +764,14 @@
         const domain = domainOf(email).toLowerCase();
         if (domain.endsWith(".edu") || domain.endsWith(".ac.uk")) return true;
         if (/\.k12\./.test(domain)) return true;
-        // Common school / university mail hosts
         if (domain.endsWith(".edu.au") || domain.endsWith(".edu.sg")) return true;
+        return false;
+      }
+
+      function isOrgNetDomain(email) {
+        const domain = domainOf(email).toLowerCase();
+        if (domain.endsWith(".org") || domain.endsWith(".org.uk")) return true;
+        if (domain.endsWith(".net")) return true;
         return false;
       }
 
@@ -595,9 +782,11 @@
         return false;
       }
 
-      function shouldKeepEmail(email) {
+      function shouldKeepEmail(email, includeOrg) {
         if (isBlockedGov(email)) return false;
-        return isConsumerInbox(email) || isSchoolInbox(email);
+        if (isConsumerInbox(email) || isSchoolInbox(email)) return true;
+        if (includeOrg && isOrgNetDomain(email)) return true;
+        return false;
       }
 
       function matchesProvider(email, provider) {
@@ -629,12 +818,30 @@
         if (provider === "edu") {
           return isSchoolInbox(email);
         }
+        if (provider === "org") {
+          return domain.endsWith(".org") || domain.endsWith(".org.uk");
+        }
+        if (provider === "net") {
+          return domain.endsWith(".net");
+        }
         return true;
       }
 
       function getViewList() {
         const provider = document.getElementById("providerFilter").value;
         return lastCleaned.filter((e) => matchesProvider(e, provider));
+      }
+
+      function updateOrgToggleState() {
+        const consumerOnly = document.getElementById("consumerOnly").checked;
+        const wrap = document.getElementById("includeOrgWrap");
+        const input = document.getElementById("includeOrg");
+        wrap.classList.toggle("disabled", !consumerOnly);
+        if (!consumerOnly) input.checked = false;
+      }
+
+      function setStat(el, label, value) {
+        el.innerHTML = label + ": <strong>" + value + "</strong>";
       }
 
       let lastCleaned = [];
@@ -667,7 +874,6 @@
           return out;
         }
 
-        // mode === "size" — e.g. 500 with 200 → 200, 200, 100
         const out = [];
         for (let i = 0; i < list.length; i += n) {
           out.push(list.slice(i, i + n));
@@ -682,22 +888,18 @@
         const host = document.getElementById("groupsOut");
         host.innerHTML = "";
 
-        document.getElementById("statShowing").textContent =
-          "Showing: " + list.length;
-        document.getElementById("statGroups").textContent =
-          "Groups: " + (groups.length || 0);
+        setStat(document.getElementById("statShowing"), "Showing", list.length);
+        setStat(document.getElementById("statGroups"), "Groups", groups.length || 0);
 
         if (!list.length) {
           host.innerHTML =
-            '<div style="border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px"><pre>No emails kept.</pre></div>';
+            '<div class="outbox-inner"><pre>No emails kept.</pre></div>';
           return;
         }
 
         if (mode === "none" || groups.length <= 1) {
           const box = document.createElement("div");
-          box.style.border = "1px solid var(--border)";
-          box.style.borderRadius = "12px";
-          box.style.padding = "10px 12px";
+          box.className = "outbox-inner";
           const pre = document.createElement("pre");
           pre.id = "out";
           pre.textContent = list.join("\n");
@@ -749,8 +951,8 @@
         const copyBtn = document.getElementById("btnCopyRemoved");
         const toggleBtn = document.getElementById("statRemoved");
 
-        label.textContent = "Removed: " + lastRemoved.length;
-        title.textContent = "Removed emails (" + lastRemoved.length + ")";
+        label.innerHTML = "Removed: <strong>" + lastRemoved.length + "</strong>";
+        title.textContent = "Removed (" + lastRemoved.length + ")";
         out.textContent = lastRemoved.length
           ? lastRemoved.join("\n")
           : "No removed emails.";
@@ -771,7 +973,7 @@
           label.textContent = "Emails per group";
           if (!input.value || Number(input.value) < 2) input.value = "200";
         } else {
-          label.textContent = "(not used)";
+          label.textContent = "Value";
         }
         input.disabled = mode === "none";
       }
@@ -779,17 +981,17 @@
       function clean() {
         const src = document.getElementById("src").value;
         const consumerOnly = document.getElementById("consumerOnly").checked;
+        const includeOrg = document.getElementById("includeOrg").checked;
         const removeBounces = document.getElementById("removeBounces").checked;
         const dedupe = document.getElementById("dedupe").checked;
 
         const raw = extractEmails(src).map(normalizeEmail).filter(Boolean);
-        document.getElementById("statRaw").textContent =
-          "Pasted emails: " + raw.length;
+        setStat(document.getElementById("statRaw"), "Pasted", raw.length);
 
         let cleaned = raw.filter(isValidEmail);
         if (removeBounces) cleaned = cleaned.filter((e) => !looksLikeBounce(e));
         if (consumerOnly) {
-          cleaned = cleaned.filter((e) => shouldKeepEmail(e));
+          cleaned = cleaned.filter((e) => shouldKeepEmail(e, includeOrg));
         }
         if (dedupe) cleaned = uniq(cleaned);
 
@@ -797,8 +999,7 @@
         lastCleaned = cleaned;
         lastRemoved = uniq(raw).filter((e) => !keptSet.has(e));
 
-        document.getElementById("statKept").textContent =
-          "Kept: " + cleaned.length;
+        setStat(document.getElementById("statKept"), "Kept", cleaned.length);
         renderRemoved();
         renderGroups(getViewList());
 
@@ -861,6 +1062,12 @@
       document.getElementById("providerFilter").addEventListener("change", () => {
         if (lastCleaned.length) renderGroups(getViewList());
       });
+      document.getElementById("consumerOnly").addEventListener("change", () => {
+        updateOrgToggleState();
+      });
+      document.getElementById("includeOrg").addEventListener("change", () => {
+        if (lastCleaned.length) clean();
+      });
       document.getElementById("statRemoved").addEventListener("click", () => {
         if (!lastRemoved.length) return;
         const panel = document.getElementById("removedPanel");
@@ -878,11 +1085,11 @@
         lastRemoved = [];
         document.getElementById("src").value = "";
         document.getElementById("groupsOut").innerHTML =
-          '<div style="border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px"><pre>Paste text and click “Extract & Clean”.</pre></div>';
-        document.getElementById("statRaw").textContent = "Pasted emails: 0";
-        document.getElementById("statKept").textContent = "Kept: 0";
-        document.getElementById("statShowing").textContent = "Showing: 0";
-        document.getElementById("statGroups").textContent = "Groups: 0";
+          '<div class="outbox-inner"><pre>Paste text and click “Extract &amp; Clean”.</pre></div>';
+        setStat(document.getElementById("statRaw"), "Pasted", 0);
+        setStat(document.getElementById("statKept"), "Kept", 0);
+        setStat(document.getElementById("statShowing"), "Showing", 0);
+        setStat(document.getElementById("statGroups"), "Groups", 0);
         renderRemoved();
         setRemovedOpen(false);
         document.getElementById("btnCopy").disabled = true;
@@ -891,6 +1098,7 @@
       });
 
       updateGroupLabel();
+      updateOrgToggleState();
       renderRemoved();
 
       document.getElementById("src").addEventListener("keydown", (ev) => {
@@ -899,4 +1107,3 @@
     </script>
   </body>
 </html>
-

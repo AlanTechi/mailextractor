@@ -261,10 +261,23 @@ def is_blocked_gov(email: str) -> bool:
     return False
 
 
-def should_keep_email(email: str) -> bool:
+def is_org_net_domain(email: str) -> bool:
+    domain = domain_of(email)
+    if domain.endswith(".org") or domain.endswith(".org.uk"):
+        return True
+    if domain.endswith(".net"):
+        return True
+    return False
+
+
+def should_keep_email(email: str, include_org: bool = False) -> bool:
     if is_blocked_gov(email):
         return False
-    return is_consumer_inbox(email) or is_school_inbox(email)
+    if is_consumer_inbox(email) or is_school_inbox(email):
+        return True
+    if include_org and is_org_net_domain(email):
+        return True
+    return False
 
 
 def iter_unique(items: Iterable[str]) -> List[str]:
@@ -319,6 +332,11 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         help="Keep only Gmail/Yahoo/Outlook/iCloud/AOL and similar consumer inboxes.",
     )
     p.add_argument(
+        "--include-org",
+        action="store_true",
+        help="With --consumer-only, also keep .org and .net domains.",
+    )
+    p.add_argument(
         "--mx",
         action="store_true",
         help="Check whether each email's domain has MX records (requires dnspython).",
@@ -348,7 +366,9 @@ def main(argv: Sequence[str]) -> int:
         norm_emails = [e for e in norm_emails if not looks_like_bounce(e)]
 
     if args.consumer_only:
-        norm_emails = [e for e in norm_emails if should_keep_email(e)]
+        norm_emails = [
+            e for e in norm_emails if should_keep_email(e, include_org=args.include_org)
+        ]
 
     norm_emails = iter_unique(norm_emails)
 
